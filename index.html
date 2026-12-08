@@ -24,7 +24,7 @@ body{background:var(--bg);color:var(--cream);font-family:'Plus Jakarta Sans',sys
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M20 14v10M15 19h10M17.5 16.5l5 5M22.5 16.5l-5 5'/%3E%3Cpath d='M68 58v8M64 62h8M65.2 59.2l5.6 5.6M70.8 59.2l-5.6 5.6'/%3E%3C/g%3E%3Ccircle cx='56' cy='20' r='1.4' fill='%23f2c75c'/%3E%3Ccircle cx='10' cy='70' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='88' r='1.2' fill='%23f2c75c'/%3E%3C/svg%3E")}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 .lights{position:absolute;left:0;top:0;width:100%;height:48px}
-.bulb{animation:bulb 3s ease-in-out infinite alternate}
+.bl{animation:bulb 3s ease-in-out infinite alternate}.bl1{animation-delay:.9s}.bl2{animation-delay:1.8s}
 @keyframes bulb{from{opacity:.55}to{opacity:1}}
 
 main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:64px 18px calc(120px + env(safe-area-inset-bottom))}
@@ -37,7 +37,7 @@ a{color:var(--gold)}
 .hidden{display:none!important}
 .err{color:#ffb3c0;font-weight:700}
 
-.card{background:rgba(10,38,29,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:22px;margin:16px 0;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.card{background:rgba(10,38,29,.88);border:1px solid var(--line);border-radius:26px;padding:22px;margin:16px 0;box-shadow:0 12px 32px rgba(0,0,0,.28)}
 
 button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:0 22px;min-height:48px;background:linear-gradient(180deg,var(--berry2),var(--berry));color:#fff;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
 button:hover{filter:brightness(1.08)}
@@ -72,7 +72,21 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .pillink{display:inline-block;background:rgba(10,38,29,.85);padding:10px 18px;border-radius:99px}
 .banner{display:block;width:100%;margin:12px 0;padding:12px 18px;min-height:52px;border-radius:20px;background:linear-gradient(180deg,#f8d878,var(--gold));color:#2a1a05}
 
+/* wskazówka zdrapki */
+.hand{position:absolute;left:10%;top:48%;font-size:34px;pointer-events:none;animation:swipe 1.9s ease-in-out infinite;will-change:transform,opacity}
+@keyframes swipe{0%{transform:translateX(0) rotate(-12deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(min(55vw,260px)) rotate(-12deg);opacity:0}}
+
 /* tajna poczta */
+#mailcard.attn{animation:attn 1.8s ease-in-out infinite}
+.mailhead{display:flex;align-items:center;gap:14px;width:100%;position:relative;padding:0;min-height:56px;border-radius:18px;background:none;color:var(--cream);text-align:left;filter:none}
+.mailhead:hover{filter:none;background:none}
+.mh-ico{font-size:30px;line-height:1}
+.mh-txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.mh-txt b{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600}
+.mh-txt small{color:var(--muted);font-weight:500;font-size:.88rem}
+.chev{font-size:1.5rem;transition:transform .2s}
+.mailhead[aria-expanded=true] .chev{transform:rotate(180deg)}
+.mailhead .dot{top:2px;right:38px}
 #mailcard{text-align:left}
 #mailcard h3{font-size:.95rem;font-weight:700;margin:16px 0 8px;color:var(--cream)}
 .tabs{display:flex;gap:4px;margin:14px 0 6px;padding:4px;border-radius:22px;background:rgba(0,0,0,.34);border:1px solid var(--line)}
@@ -101,18 +115,15 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:9;max-width:90vw;padding:12px 18px;border-radius:999px;background:var(--cream);color:#16281f;font-weight:700;transition:transform .25s,opacity .25s}
 .toast.show{transform:translate(-50%,0);opacity:1}
 
-.music{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;width:48px;height:48px;min-height:0;border-radius:50%;padding:0;font-size:22px;background:rgba(10,38,29,.8);border:1px solid rgba(242,199,92,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.music[aria-pressed=true]{background:var(--berry)}
-.music.wait{animation:attn 1.5s ease-in-out infinite}
 
 /* Prezent */
 .stage{text-align:center;padding:10px 0}
-.gift{position:relative;width:240px;height:240px;margin:24px auto 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gift{position:relative;width:240px;height:240px;margin:24px auto 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .gift::before{content:"";position:absolute;inset:-60px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,196,120,.5),rgba(255,120,150,.2) 45%,transparent 70%);
   animation:glow 3.2s ease-in-out infinite alternate;transition:transform .8s,opacity .8s}
 .gift.open::before{transform:scale(1.35);opacity:1;animation:none}
-.gift svg{position:relative;width:100%;height:100%;overflow:visible;animation:float 3.6s ease-in-out infinite alternate;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35))}
+.gift svg{position:relative;width:100%;height:100%;overflow:visible;animation:float 3.6s ease-in-out infinite alternate;will-change:transform}
 .gift .lid{transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .9s;transform-box:fill-box;transform-origin:center}
 .gift .bow{transition:transform .4s;transform-box:fill-box;transform-origin:center bottom}
 .gift.c1 .lid{transform:translateY(-8px) rotate(-2deg)}
@@ -120,14 +131,14 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .gift.c1 .bow{transform:rotate(-8deg) scale(1.06)}
 .gift.c2 .bow{transform:rotate(10deg) scale(1.1)}
 .gift:active{transform:scale(.94)}
-.gift .seam{opacity:0;transition:opacity .35s;filter:blur(3px)}
+.gift .seam{opacity:0;transition:opacity .35s}
 .gift.c1 .seam{opacity:.55}.gift.c2 .seam{opacity:1}
 .hearts.bump,#left.bump{animation:bump .35s}
 @keyframes bump{50%{transform:scale(1.25)}}
 .gift.open .lid{transform:translate(60px,-110px) rotate(22deg);opacity:0}
 .gift.shake{animation:shake .5s}
 .heartfly{position:absolute;left:50%;top:42%;font-size:22px;pointer-events:none;animation:fly 1.8s ease-out forwards}
-@keyframes glow{from{opacity:.6;transform:scale(.95)}to{opacity:1;transform:scale(1.05)}}
+@keyframes glow{from{opacity:.65}to{opacity:1}}
 @keyframes float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(calc(var(--amp,1)*-5deg))}40%{transform:rotate(calc(var(--amp,1)*5deg))}60%{transform:rotate(calc(var(--amp,1)*-3deg))}80%{transform:rotate(calc(var(--amp,1)*2deg))}}
 @keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
@@ -171,36 +182,39 @@ const plDays = n => n === 1 ? '1 dzień' : n + ' dni';
 (function lights(){
   const host = document.getElementById('scene'), cols = ['#f2c75c', '#ff6b86', '#fbf3e4', '#7fd6a4'];
   const build = () => {
-    const W = innerWidth, sw = 88, n = Math.ceil(W / sw) + 1; let wire = 'M0 4', bulbs = '', k = 0;
+    const W = innerWidth, sw = 88, n = Math.ceil(W / sw) + 1; let wire = 'M0 4', bulbs = ['', '', ''], k = 0;
     for (let i = 0; i < n; i++) {
       const x0 = i * sw, c = x0 + sw / 2, x1 = x0 + sw;
       wire += ` Q${c} 40 ${x1} 4`;
       for (const t of [.25, .5, .75]) {
         const u = 1 - t, x = u * u * x0 + 2 * u * t * c + t * t * x1, y = u * u * 4 + 2 * u * t * 40 + t * t * 4 + 3, col = cols[k % 4];
-        bulbs += `<g class="bulb" style="animation-delay:${((k * 0.37) % 2.4).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${col}" opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${col}"/></g>`; k++;
+        bulbs[k % 3] += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${col}" opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${col}"/>`; k++;
       }
     }
     const old = host.querySelector('.lights'); if (old) old.remove();
-    host.insertAdjacentHTML('beforeend', `<svg class="lights" viewBox="0 0 ${W} 48" aria-hidden="true"><path d="${wire}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>${bulbs}</svg>`);
+    host.insertAdjacentHTML('beforeend', `<svg class="lights" viewBox="0 0 ${W} 48" aria-hidden="true"><path d="${wire}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>${bulbs.map((b, i) => `<g class="bl bl${i}">${b}</g>`).join('')}</svg>`);
   };
   build(); let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(build, 200); });
 })();
 
-/* ---------- Śnieg ---------- */
+/* ---------- Śnieg (lekki: ~30 kl./s, mało płatków) ---------- */
 (function snow(){
   const c = document.getElementById('snow'), x = c.getContext('2d');
-  let w, h, flakes = [];
+  let w, h, flakes = [], last = 0;
   const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
   size(); addEventListener('resize', size);
-  for (let i = 0; i < 38; i++) flakes.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.7,v:Math.random()*.6+.25,d:Math.random()*6});
+  const N = matchMedia('(max-width:700px)').matches ? 18 : 34;
+  for (let i = 0; i < N; i++) flakes.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.8,v:Math.random()*1.1+.5,d:Math.random()*6});
   (function tick(t){
-    x.clearRect(0,0,w,h); x.fillStyle = 'rgba(255,255,255,.55)';
-    for (const f of flakes){
-      f.y += f.v; f.x += Math.sin(t/1500 + f.d) * .4;
-      if (f.y > h) { f.y = -5; f.x = Math.random()*w; }
-      x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill();
-    }
     requestAnimationFrame(tick);
+    if (t - last < 33) return; last = t;
+    x.clearRect(0,0,w,h); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath();
+    for (const f of flakes){
+      f.y += f.v; f.x += Math.sin(t/1500 + f.d) * .6;
+      if (f.y > h) { f.y = -5; f.x = Math.random()*w; }
+      x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 7);
+    }
+    x.fill();
   })(0);
 })();
 
@@ -383,7 +397,7 @@ function burst(g, count = 16, power = 1){
 
 /* ---------- Widok uczestnika (demo prezentu) ---------- */
 function budgetText(){
-  return 'Mikołaj ma jedną prośbę: niech Twój prezent zmieści się w budżecie od 0 do 200 zł. Własnoręczne cuda są mile widziane, bo najcieplej robi się na sercu od rzeczy zrobionych z sercem 🎄';
+  return 'Budżet na prezent: <b>0–200 zł</b>. Własnoręczne cuda mile widziane 💛';
 }
 
 /* odliczanie do pierwszej gwiazdki (24.12, godz. 17:00) */
@@ -393,7 +407,7 @@ function startCountdown(){
   const el = document.getElementById('cd'); if (!el) return;
   clearInterval(cdTimer);
   const T = l => `<div class="tile"><b>00</b><span>${l}</span></div>`;
-  el.innerHTML = '<p class="cdtitle">Do pierwszej gwiazdki na wigilijnym niebie zostało:</p><div class="tiles">' + T('dni') + T('godz.') + T('min.') + T('sek.') + '</div>';
+  el.innerHTML = '<p class="cdtitle">Do pierwszej gwiazdki zostało:</p><div class="tiles">' + T('dni') + T('godz.') + T('min.') + T('sek.') + '</div>';
   const tiles = [...el.querySelectorAll('.tile')];
   const tick = () => {
     const ms = EVE_AT - new Date();
@@ -421,7 +435,7 @@ function giftView(key, d){
   app.innerHTML = `
     <div class="stage">
       <h1>Hoł, hoł, hoł, ${esc(name)}! 🎅</h1>
-      <p class="muted" id="intro">Kliknij prezent, żeby dowiedzieć się, komu go przygotujesz.</p>
+      <p class="muted" id="intro">Dotknij prezentu, aby go otworzyć</p>
       <div class="gift" id="gift" role="button" tabindex="0" aria-label="Otwórz prezent">
         <svg viewBox="0 0 240 240" aria-hidden="true">
           <defs>
@@ -462,10 +476,10 @@ function giftView(key, d){
         <div class="name reveal">${esc(d.toName)}</div>
                 <div class="card chall">
           <h2>A Ty ${d.f ? 'byłaś grzeczna' : 'byłeś grzeczny'}? 🎅</h2>
-          <p class="muted" style="margin:0">Jeśli chcesz mieć pewność, że Mikołaj odwiedzi również Ciebie, oto Twoje tajne wyzwanie, które musisz zrealizować podczas wigilijnej kolacji.</p>
+          <p class="muted" style="margin:0">Zdrap folię i sprawdź, co Mikołaj Ci zadał na Wigilię 🤫</p>
           <div class="scratch attn" id="scratch">
             <div class="under"><b>${esc(d.ct)}</b><p style="margin:.4em 0 0">${esc(d.cd)}</p></div>
-            <canvas id="foil" aria-hidden="true"></canvas>
+            <canvas id="foil" aria-hidden="true"></canvas><span class="hand" id="hand" aria-hidden="true">👆</span>
           </div>
           <button class="ghost" id="skip">Odkryj bez zdrapywania</button></div>
         <div id="mail"></div>
@@ -507,7 +521,7 @@ function giftView(key, d){
 function initScratch(){
   const box = document.getElementById('scratch'), cv = document.getElementById('foil');
   if (!box || !cv || cv.dataset.ready) return; cv.dataset.ready = 1;
-  const r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const r = box.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = r.width * dpr; cv.height = r.height * dpr;
   const x = cv.getContext('2d'); x.scale(dpr, dpr);
   const gr = x.createLinearGradient(0, 0, r.width, r.height);
@@ -517,12 +531,13 @@ function initScratch(){
   x.fillStyle = '#5a3a10'; x.font = 'italic 600 22px Fraunces, Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('Zdrap, żeby odkryć ✨', r.width / 2, r.height / 2);
   let down = false, lx = 0, ly = 0, moves = 0, done = false;
-  const finish = () => { if (done) return; done = true; box.classList.remove('attn'); cv.style.opacity = 0; cv.style.pointerEvents = 'none'; document.getElementById('skip').classList.add('hidden'); };
-  const cleared = () => { const d = x.getImageData(0, 0, cv.width, cv.height).data; let c = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] < 40) c++; } return c / t; };
+  const finish = () => { if (done) return; done = true; box.classList.remove('attn'); const hh = document.getElementById('hand'); if (hh) hh.remove(); cv.style.opacity = 0; cv.style.pointerEvents = 'none'; document.getElementById('skip').classList.add('hidden'); };
+  const sm = document.createElement('canvas'); sm.width = 32; sm.height = 12; const sx = sm.getContext('2d', { willReadFrequently: true });
+  const cleared = () => { sx.clearRect(0, 0, 32, 12); sx.drawImage(cv, 0, 0, 32, 12); const d = sx.getImageData(0, 0, 32, 12).data; let c = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 110) c++; return c / 384; };
   const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const line = (a, b, c, d) => { x.globalCompositeOperation = 'destination-out'; x.lineWidth = 46; x.lineCap = 'round'; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); };
-  cv.onpointerdown = e => { box.classList.remove('attn'); down = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); line(lx, ly, lx, ly); if (navigator.vibrate) navigator.vibrate(10); };
-  cv.onpointermove = e => { if (!down) return; const [px, py] = pos(e); line(lx, ly, px, py); lx = px; ly = py; if (++moves % 10 === 0 && cleared() > .5) finish(); };
+  cv.onpointerdown = e => { box.classList.remove('attn'); const hh = document.getElementById('hand'); if (hh) hh.remove(); down = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); line(lx, ly, lx, ly); if (navigator.vibrate) navigator.vibrate(10); };
+  cv.onpointermove = e => { if (!down) return; const [px, py] = pos(e); line(lx, ly, px, py); lx = px; ly = py; if (++moves % 6 === 0 && cleared() > .5) finish(); };
   cv.onpointerup = cv.onpointercancel = () => { down = false; if (cleared() > .5) finish(); };
   document.getElementById('skip').onclick = finish;
 }
@@ -584,43 +599,57 @@ async function startMail(d){
   const box = document.getElementById('mail');
   if (!box || box.dataset.ready || !d.outT || !d.inT) return; box.dataset.ready = 1;
   const arrow = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
-  box.innerHTML = `<div class="card" id="mailcard">
-    <h2>Tajna poczta 💌</h2>
-    <div class="tabs" role="tablist" aria-label="Tajna poczta">
-      <button role="tab" id="tabS" aria-selected="true" aria-controls="paneS">🎁 Czat z ${esc(d.toName)}<span class="dot hidden" id="dotS" role="img" aria-label="Nowe wiadomości"></span></button>
-      <button role="tab" id="tabR" aria-selected="false" aria-controls="paneR">🎅 Czat z moim Mikołajem<span class="dot hidden" id="dotR" role="img" aria-label="Nowe wiadomości"></span></button>
-    </div>
-    <div id="paneS" role="tabpanel" aria-labelledby="tabS">
-      <div id="swishwrap" class="hidden"><h3>Podpowiedzi od ${esc(d.toName)}</h3><div class="wishbox" id="swish"></div></div>
-      <div class="log" id="slog" aria-live="polite"></div>
-      <form class="send" id="sform"><input id="sin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Napisz anonimowo…" aria-label="Wiadomość do ${esc(d.toName)}"><button disabled aria-label="Wyślij">${arrow}</button></form>
-    </div>
-    <div id="paneR" role="tabpanel" class="hidden" aria-labelledby="tabR">
-      <h3>Twoja lista życzeń dla Mikołaja</h3>
-      <textarea id="rwish" maxlength="600" placeholder="Np. lubię książki kryminalne i dobrą kawę, noszę rozmiar M, najbardziej ucieszy mnie coś zrobionego ręcznie…" aria-label="Twoja lista życzeń dla Mikołaja"></textarea>
-      <p style="margin:10px 0 0"><button id="rsave" type="button">Zapisz życzenia</button></p>
-      <hr class="sep">
-      <div class="log" id="rlog" aria-live="polite"></div>
-      <form class="send" id="rform"><input id="rin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Odpowiedz anonimowemu Mikołajowi…" aria-label="Odpowiedź dla Twojego Mikołaja"><button disabled aria-label="Wyślij">${arrow}</button></form>
+  box.innerHTML = `<div class="card attn" id="mailcard">
+    <button type="button" class="mailhead" id="mailhead" aria-expanded="false" aria-controls="mailbody">
+      <span class="mh-ico" aria-hidden="true">💌</span>
+      <span class="mh-txt"><b>Tajna poczta</b><small>Pisz anonimowo i zostaw swoje życzenia</small></span>
+      <span class="chev" aria-hidden="true">⌄</span>
+      <span class="dot hidden" id="dotM" role="img" aria-label="Nowe wiadomości"></span>
+    </button>
+    <div id="mailbody" class="hidden">
+      <div class="tabs" role="tablist" aria-label="Tajna poczta">
+        <button role="tab" id="tabS" aria-selected="true" aria-controls="paneS">🎁 Czat z ${esc(d.toName)}<span class="dot hidden" id="dotS" role="img" aria-label="Nowe wiadomości"></span></button>
+        <button role="tab" id="tabR" aria-selected="false" aria-controls="paneR">🎅 Czat z moim Mikołajem<span class="dot hidden" id="dotR" role="img" aria-label="Nowe wiadomości"></span></button>
+      </div>
+      <div id="paneS" role="tabpanel" aria-labelledby="tabS">
+        <div id="swishwrap" class="hidden"><h3>Podpowiedzi od ${esc(d.toName)}</h3><div class="wishbox" id="swish"></div></div>
+        <div class="log" id="slog" aria-live="polite"></div>
+        <form class="send" id="sform"><input id="sin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Napisz anonimowo do: ${esc(d.toName)}" aria-label="Wiadomość do ${esc(d.toName)}"><button disabled aria-label="Wyślij">${arrow}</button></form>
+      </div>
+      <div id="paneR" role="tabpanel" class="hidden" aria-labelledby="tabR">
+        <h3>Twoja lista życzeń dla Mikołaja</h3>
+        <textarea id="rwish" maxlength="600" placeholder="Np. lubię książki kryminalne i dobrą kawę, noszę rozmiar M, najbardziej ucieszy mnie coś zrobionego ręcznie…" aria-label="Twoja lista życzeń dla Mikołaja"></textarea>
+        <p style="margin:10px 0 0"><button id="rsave" type="button">Zapisz życzenia</button></p>
+        <hr class="sep">
+        <div class="log" id="rlog" aria-live="polite"></div>
+        <form class="send" id="rform"><input id="rin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Odpowiedz anonimowemu Mikołajowi…" aria-label="Odpowiedź dla Twojego Mikołaja"><button disabled aria-label="Wyślij">${arrow}</button></form>
+      </div>
     </div>
   </div>`;
   const $ = id => document.getElementById(id), T = {};
-  let cur = 's';
+  let cur = 's', open = false;
   const onChange = () => {
-    $('dotS').classList.toggle('hidden', !(T.s && T.s.unread > 0 && cur !== 's'));
-    $('dotR').classList.toggle('hidden', !(T.r && T.r.unread > 0 && cur !== 'r'));
-    const any = (T.s ? T.s.unread : 0) + (T.r ? T.r.unread : 0) > 0;
-    document.title = (any ? '● ' : '') + 'Mikołajki 2026';
+    const us = T.s ? T.s.unread : 0, ur = T.r ? T.r.unread : 0;
+    $('dotS').classList.toggle('hidden', !(us > 0)); $('dotR').classList.toggle('hidden', !(ur > 0));
+    $('dotM').classList.toggle('hidden', open || !(us + ur > 0));
+    document.title = (us + ur > 0 ? '● ' : '') + 'Mikołajki 2026';
   };
-  const onNew = () => { const b = $('newmsg'); if (b) b.classList.remove('hidden'); };
-  $('newmsg').onclick = e => { e.target.classList.add('hidden'); $('mailcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const sw = k => {
     cur = k;
     $('paneS').classList.toggle('hidden', k !== 's'); $('paneR').classList.toggle('hidden', k !== 'r');
     $('tabS').setAttribute('aria-selected', k === 's'); $('tabR').setAttribute('aria-selected', k === 'r');
-    ['s', 'r'].forEach(x => { if (T[x]) { T[x].active = x === k; if (x === k) T[x].markSeen(); } });
+    ['s', 'r'].forEach(x => { if (T[x]) { T[x].active = open && x === k; if (T[x].active) T[x].markSeen(); } });
     onChange();
   };
+  const setOpen = v => {
+    open = v; $('mailbody').classList.toggle('hidden', !v); $('mailhead').setAttribute('aria-expanded', v);
+    $('mailcard').classList.remove('attn');
+    if (v && T.s && T.r && T.s.unread === 0 && T.r.unread > 0) cur = 'r';
+    sw(cur);
+  };
+  $('mailhead').onclick = () => setOpen(!open);
+  const onNew = () => { const b = $('newmsg'); if (b) b.classList.remove('hidden'); };
+  $('newmsg').onclick = e => { e.target.classList.add('hidden'); setOpen(true); requestAnimationFrame(() => $('mailcard').scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   $('tabS').onclick = () => sw('s'); $('tabR').onclick = () => sw('r');
   const wire = k => {
     const f = $(k + 'form'), inp = $(k + 'in'), btn = f.querySelector('button');
@@ -638,7 +667,7 @@ async function startMail(d){
     catch { toast('Nie udało się zapisać. Spróbuj jeszcze raz.'); }
   };
   try {
-    T.s = await openThread(d.outT, 's', 's', true, onChange, onNew);
+    T.s = await openThread(d.outT, 's', 's', false, onChange, onNew);
     T.r = await openThread(d.inT, 'r', 'r', false, onChange, onNew);
   } catch { $('mailcard').insertAdjacentHTML('beforeend', '<p class="err">Nie udało się połączyć z pocztą. Odśwież stronę.</p>'); }
 }
@@ -661,93 +690,6 @@ async function participantView(key){
     app.innerHTML = '<div class="stage"><h1>Hmm, ten link nie działa</h1><p class="muted">Sprawdź, czy skopiowałeś go w całości. Jeśli problem zostaje, poproś organizatora o nowy.</p></div>';
   }
 }
-
-/* ---------- Muzyka (syntezator: dzwonki, bas, akordy, janczary; melodie z domeny publicznej) ---------- */
-(function music(){
-  const B = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-  const mid = n => 12 * (+n[1] + 1) + B[n[0]];
-  const hz = m => 440 * 2 ** ((m - 69) / 12);
-  const CH = { C:[48,[60,64,67]], F:[41,[60,65,69]], G:[43,[59,62,67]] };
-  const JB = 'E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,E4 1,D4 1,D4 1,E4 1,D4 2,G4 2';
-  const SN = 'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3';
-  const songs = [
-    { mel: JB, bpm: 176, bpb: 4, ch: 'CCCCFCGG', oct: 0, sleigh: true },
-    { mel: JB, bpm: 176, bpb: 4, ch: 'CCCCFCGG', oct: 1, sleigh: true },
-    { mel: SN, bpm: 96, bpb: 3, ch: 'CCCCGGCCFFCC', oct: 0, sleigh: false }
-  ];
-  let ctx = null, timer = null, want = LS.get('music2', true), playing = false, starting = false, noise = null;
-  const btn = document.createElement('button');
-  btn.className = 'music'; document.body.appendChild(btn);
-  function ui(){
-    btn.setAttribute('aria-pressed', want); btn.textContent = want ? '🎵' : '🔇';
-    btn.setAttribute('aria-label', want ? 'Wyłącz muzykę świąteczną' : 'Włącz muzykę świąteczną');
-    btn.classList.toggle('wait', want && !playing);
-  }
-  function tone(f, t, d, vol, type, m){
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01);
-    g.gain.exponentialRampToValueAtTime(.001, t + d);
-    o.connect(g); g.connect(m); o.start(t); o.stop(t + d + .05);
-  }
-  function bell(f, t, d, m){ const L = Math.max(d, .35) + .5; tone(f, t, L, .42, 'sine', m); tone(f * 2, t, L * .7, .1, 'triangle', m); tone(f * 3, t, L * .4, .04, 'sine', m); }
-  function shake(t, m){
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noise; f.type = 'highpass'; f.frequency.value = 6500;
-    g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0008, t + .07);
-    s.connect(f); f.connect(g); g.connect(m); s.start(t); s.stop(t + .1);
-  }
-  function play(sg, t0, m){
-    const beat = 60 / sg.bpm; let t = t0, total = 0;
-    for (const part of sg.mel.split(',')) { const [nm, b] = part.split(' '); bell(hz(mid(nm) + sg.oct * 12), t, b * beat, m); t += b * beat; total += +b; }
-    const bars = Math.ceil(total / sg.bpb);
-    for (let i = 0; i < bars; i++) {
-      const [bass, tri] = CH[sg.ch[i] || 'C'], bt = t0 + i * sg.bpb * beat;
-      for (let k = 0; k < sg.bpb; k++) {
-        const at = bt + k * beat;
-        if (sg.sleigh) {
-          if (k % 2 === 0) tone(hz(bass), at, beat * 1.6, .2, 'triangle', m);
-          else tri.forEach(n => tone(hz(n), at, beat * .6, .06, 'triangle', m));
-          shake(at, m); shake(at + beat / 2, m);
-        } else {
-          if (k === 0) tone(hz(bass), at, beat * 2.8, .18, 'triangle', m);
-          else tri.forEach(n => tone(hz(n), at, beat * 1.1, .045, 'triangle', m));
-        }
-      }
-    }
-    return t0 + bars * sg.bpb * beat + beat;
-  }
-  function loop(m){
-    let t = ctx.currentTime + .2;
-    songs.forEach(sg => { t = play(sg, t, m); });
-    timer = setTimeout(() => loop(m), Math.max(1000, (t - ctx.currentTime - .4) * 1000));
-  }
-  async function start(){
-    if (playing || starting) return playing; starting = true;
-    const c = new (window.AudioContext || window.webkitAudioContext)();
-    try { c.resume(); } catch {}
-    await new Promise(r => setTimeout(r, 120));
-    starting = false;
-    if (c.state !== 'running') { c.close(); return false; }
-    ctx = c; noise = ctx.createBuffer(1, ctx.sampleRate * .15, ctx.sampleRate);
-    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const m = ctx.createGain(); m.gain.value = .3; m.connect(ctx.destination);
-    playing = true; loop(m); ui(); return true;
-  }
-  function stop(){ clearTimeout(timer); if (ctx) { ctx.close(); ctx = null; } playing = false; ui(); }
-  const EV = ['pointerup', 'touchend', 'mousedown', 'keydown'];
-  const arm = e => {
-    if (!want || playing || (e.target.closest && e.target.closest('.music'))) return;
-    start().then(ok => { if (ok) EV.forEach(n => removeEventListener(n, arm, true)); });
-  };
-  btn.onclick = async () => {
-    if (want && playing) { want = false; stop(); }
-    else { want = true; ui(); await start(); }
-    LS.set('music2', want); ui();
-  };
-  ui();
-  if (want) { start().then(ok => { if (!ok) EV.forEach(n => addEventListener(n, arm, true)); }); }
-})();
 
 /* ---------- Prosty router (po części adresu za #) ---------- */
 const ADMIN_HASH = '7e8660de99159ffdef515432c1978e3c883d0a2be4d7739147a0349663dbbef8';
