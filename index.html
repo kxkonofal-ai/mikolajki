@@ -76,6 +76,9 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 .hand{position:absolute;left:10%;top:48%;font-size:34px;pointer-events:none;animation:swipe 1.9s ease-in-out infinite;will-change:transform,opacity}
 @keyframes swipe{0%{transform:translateX(0) rotate(-12deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(min(55vw,260px)) rotate(-12deg);opacity:0}}
 
+.pill.warn{background:#9a6a10;color:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 180px}
+
 /* tajna poczta */
 #mailcard.attn{animation:attn 1.8s ease-in-out infinite}
 .mailhead{display:flex;align-items:center;gap:14px;width:100%;position:relative;padding:0;min-height:56px;border-radius:18px;background:none;color:var(--cream);text-align:left;filter:none}
@@ -160,7 +163,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, serverTimestamp }
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, increment, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -302,6 +305,7 @@ function organizerView(){
       <button id="go">Generuj losowanie 🎁</button>
     </div>
     <div class="card" id="out"></div>
+    <div class="card hidden" id="inbox"></div>
     <div class="card">
       <h2>Połączenie z bazą</h2>
       <p><span id="status" class="pill">Sprawdzam…</span></p><p id="hint" class="muted"></p>
@@ -327,7 +331,49 @@ function organizerView(){
       b.textContent = 'Skopiowano ✓';
     });
   };
-  renderLinks();
+  const watchStatus = async () => {
+    adminUnsubs.forEach(f => f()); adminUnsubs = [];
+    const L = LS.get('links', []), box = $('inbox');
+    box.classList.toggle('hidden', !L.length);
+    if (!L.length) return;
+    const ids = await Promise.all(L.map(x => docId(x.k))), st = L.map(() => undefined);
+    const draw = () => {
+      if (st.some(v => v && v.err)) { box.innerHTML = '<h2>Nieodczytane wiadomości 💌</h2><p class="err">Brak dostępu do statusów. Zaktualizuj reguły bazy (wklej nowe reguły w Firebase i kliknij Publish).</p>'; return; }
+      const rows = L.map((x, i) => {
+        const d = st[i], fs = d ? (d.fromSanta || 0) : 0, fw = d ? (d.fromWard || 0) : 0, opened = !!(d && d.seen);
+        return { x, ready: d !== undefined, fs: Math.max(0, fs), fw: Math.max(0, fw), opened };
+      });
+      const need = r => r.ready && (!r.opened || r.fs > 0 || r.fw > 0);
+      const n = rows.filter(need).length;
+      box.innerHTML = '<h2>Nieodczytane wiadomości 💌</h2><p class="muted">Aktualizuje się na żywo. Widzisz tylko, że coś czeka, a nie kto to napisał ani kto jest czyim Mikołajem.</p>' +
+        `<p><span class="pill ${n ? 'warn' : 'ok'}">${n ? 'Do przypomnienia: ' + n + ' z ' + L.length : 'Wszyscy na bieżąco ✓'}</span></p>` +
+        rows.map((r, i) => {
+          const b = [];
+          if (!r.ready) b.push('<span class="pill">Sprawdzam…</span>');
+          else {
+            if (!r.opened) b.push('<span class="pill warn">Nie otworzył(a) prezentu</span>');
+            if (r.fs) b.push(`<span class="pill warn">📩 Czeka od Mikołaja: ${r.fs}</span>`);
+            if (r.fw) b.push(`<span class="pill warn">🎁 Czeka od podopiecznego: ${r.fw}</span>`);
+            if (!b.length) b.push('<span class="pill ok">Wszystko odczytane ✓</span>');
+          }
+          return `<div class="linkrow"><span><b>${esc(r.x.name)}</b></span><span class="badges">${b.join('')}</span>${need(r) ? `<button type="button" data-r="${i}">Kopiuj przypomnienie</button>` : ''}</div>`;
+        }).join('');
+      box.querySelectorAll('button[data-r]').forEach(b => b.onclick = async () => {
+        const r = rows[b.dataset.r], link = base + '#/k/' + r.x.k;
+        let txt;
+        if (!r.opened) txt = `🎅 Hoł, hoł, hoł, ${r.x.name}! Twój prezent czeka na otwarcie 🎁\nKliknij swój osobisty link: ${link}`;
+        else {
+          const what = r.fs && r.fw ? 'od Twojego Mikołaja i od Twojego podopiecznego' : r.fs ? 'od Twojego Mikołaja' : 'od Twojego podopiecznego';
+          txt = `🎅 Hoł, hoł, hoł, ${r.x.name}! W Twojej tajnej poczcie czeka na Ciebie wiadomość ${what} 💌\nZajrzyj tutaj: ${link}`;
+        }
+        try { await navigator.clipboard.writeText(txt); } catch { prompt('Skopiuj przypomnienie:', txt); }
+        b.textContent = 'Skopiowano ✓';
+      });
+    };
+    L.forEach((x, i) => adminUnsubs.push(onSnapshot(doc(db, 'status', ids[i]), sn => { st[i] = sn.exists() ? sn.data() : {}; draw(); }, () => { st[i] = { err: true }; draw(); })));
+    draw();
+  };
+  renderLinks(); watchStatus();
   $('go').onclick = async () => {
     const msg = $('msg'); msg.textContent = '';
     try {
@@ -351,16 +397,16 @@ function organizerView(){
       let pool = []; while (pool.length < n) pool = pool.concat(shuffle(ch));
       const fem = new Set($('fem').value.split(/[,\n]/).map(x => x.trim().toLowerCase()).filter(Boolean));
       const keys = names.map(newKey), ids = await Promise.all(keys.map(docId)), out = [];
-      const tk = path.map(() => newKey()), outT = {}, inT = {};
-      path.forEach((gv, p) => { outT[gv] = tk[p]; inT[path[(p + 1) % n]] = tk[p]; });
+      const tk = path.map(() => newKey()), outT = {}, inT = {}, inFrom = {};
+      path.forEach((gv, p) => { outT[gv] = tk[p]; inT[path[(p + 1) % n]] = tk[p]; inFrom[path[(p + 1) % n]] = ids[gv]; });
       $('go').disabled = true; $('go').textContent = 'Losuję…';
       await Promise.all(path.map(async (giver, p) => {
         const rec = path[(p + 1) % n];
-        const c = await encrypt(keys[giver], { to: ids[rec], toName: names[rec], challenge: pool[giver], f: fem.has(names[giver].toLowerCase()), outT: outT[giver], inT: inT[giver] });
+        const c = await encrypt(keys[giver], { to: ids[rec], toName: names[rec], challenge: pool[giver], f: fem.has(names[giver].toLowerCase()), outT: outT[giver], inT: inT[giver], from: inFrom[giver] });
         await setDoc(doc(db, 'players', ids[giver]), { name: names[giver], ...c, t: serverTimestamp() });
       }));
       names.forEach((nm, i) => out.push({ name: nm, k: keys[i] }));
-      LS.set('links', out); renderLinks();
+      LS.set('links', out); renderLinks(); watchStatus();
     } catch (e) {
       msg.textContent = e.code === 'permission-denied' ? 'Baza odrzuciła zapis (reguły). Napisz mi o tym.' : e.message;
     } finally { $('go').disabled = false; $('go').textContent = 'Generuj losowanie 🎁'; }
@@ -403,6 +449,7 @@ function budgetText(){
 /* odliczanie do pierwszej gwiazdki (24.12, godz. 17:00) */
 const EVE_AT = new Date(2026, 11, 24, 17, 0, 0);
 let cdTimer = null;
+let adminUnsubs = [];
 function startCountdown(){
   const el = document.getElementById('cd'); if (!el) return;
   clearInterval(cdTimer);
@@ -547,14 +594,19 @@ function toast(msg){
   t.textContent = msg; t.classList.add('show'); clearTimeout(toastTm); toastTm = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-async function openThread(T, mySide, p, active, onChange, onNew){
+async function openThread(T, mySide, p, active, onChange, onNew, st = {}){
   const tid = await docId(T), col = collection(db, 'threads', tid, 'msgs');
   const $ = id => document.getElementById(p + id), cache = new Map();
   let msgs = [], first = true;
   const seenK = 'seen_' + tid;
   const th = { unread: 0, active };
   const count = () => Math.max(0, msgs.filter(m => m.side !== mySide).length - LS.get(seenK, 0));
-  th.markSeen = () => { LS.set(seenK, msgs.filter(m => m.side !== mySide).length); th.unread = 0; onChange(); };
+  const myF = mySide === 'r' ? 'fromSanta' : 'fromWard', otherF = mySide === 's' ? 'fromSanta' : 'fromWard';
+  th.markSeen = () => {
+    const oc = msgs.filter(m => m.side !== mySide).length;
+    LS.set(seenK, oc); th.unread = 0; onChange();
+    if (st.myPid && th.rep !== oc) { th.rep = oc; setDoc(doc(db, 'status', st.myPid), { [myF]: 0 }, { merge: true }).catch(() => {}); }
+  };
   const render = () => {
     const log = $('log');
     log.innerHTML = msgs.map(m => `<div class="b ${m.side === mySide ? 'me' : 'them'}"><small>${m.side === mySide ? (mySide === 's' ? 'Ty jako Tajemniczy Mikołaj' : 'Ty') : (mySide === 's' ? 'Twój podopieczny' : 'Tajemniczy Mikołaj 🎅')} · ${fmtT(m.t)}</small><p>${esc(m.text)}</p></div>`).join('');
@@ -569,13 +621,20 @@ async function openThread(T, mySide, p, active, onChange, onNew){
     msgs = snap.docs.filter(dc => cache.has(dc.id)).map(dc => ({ side: dc.data().side, text: cache.get(dc.id), t: dc.data().t?.toMillis?.() ?? Date.now() })).sort((a, b) => a.t - b.t);
     render();
   });
-  th.send = async text => { const c = await encrypt(T, { x: text }); await addDoc(col, { side: mySide, enc: c.enc, iv: c.iv, t: serverTimestamp() }); };
+  th.send = async text => {
+    const c = await encrypt(T, { x: text });
+    const bump = n => st.otherPid ? setDoc(doc(db, 'status', st.otherPid), { [otherF]: increment(n) }, { merge: true }) : null;
+    try { await bump(1); } catch {}
+    try { await addDoc(col, { side: mySide, enc: c.enc, iv: c.iv, t: serverTimestamp() }); }
+    catch (e) { try { await bump(-1); } catch {} throw e; }
+  };
   return th;
 }
 
 async function startMail(d){
   const box = document.getElementById('mail');
   if (!box || box.dataset.ready || !d.outT || !d.inT) return; box.dataset.ready = 1;
+  if (d.pid) setDoc(doc(db, 'status', d.pid), { seen: serverTimestamp() }, { merge: true }).catch(() => {});
   const arrow = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   box.innerHTML = `<div class="card" id="mailcard">
     <h2>Tajna poczta 💌</h2>
@@ -624,8 +683,8 @@ async function startMail(d){
   };
   wire('s'); wire('r');
   try {
-    T.s = await openThread(d.outT, 's', 's', true, onChange, onNew);
-    T.r = await openThread(d.inT, 'r', 'r', false, onChange, onNew);
+    T.s = await openThread(d.outT, 's', 's', true, onChange, onNew, { myPid: d.pid, otherPid: d.toId });
+    T.r = await openThread(d.inT, 'r', 'r', false, onChange, onNew, { myPid: d.pid, otherPid: d.fromId });
   } catch { $('mailcard').insertAdjacentHTML('beforeend', '<p class="err">Nie udało się połączyć z pocztą. Odśwież stronę.</p>'); }
 }
 
@@ -641,8 +700,8 @@ async function participantView(key){
   try {
     const snap = await getDoc(doc(db, 'players', await docId(key)));
     if (!snap.exists()) throw new Error('nie ma');
-    const x = await decrypt(key, snap.data()), [ct, cd] = split(x.challenge);
-    giftView(key, { name: snap.data().name, toName: x.toName, f: x.f === undefined ? femByName(snap.data().name) : !!x.f, ct, cd, outT: x.outT, inT: x.inT });
+    const x = await decrypt(key, snap.data()), [ct, cd] = split(x.challenge), pid = await docId(key);
+    giftView(key, { name: snap.data().name, toName: x.toName, f: x.f === undefined ? femByName(snap.data().name) : !!x.f, ct, cd, outT: x.outT, inT: x.inT, pid, toId: x.to, fromId: x.from });
   } catch {
     app.innerHTML = '<div class="stage"><h1>Hmm, ten link nie działa</h1><p class="muted">Sprawdź, czy skopiowałeś go w całości. Jeśli problem zostaje, poproś organizatora o nowy.</p></div>';
   }
@@ -657,7 +716,7 @@ async function adminGate(tok, hash){
   ok ? organizerView() : welcomeView();
 }
 function route(){
-  clearInterval(cdTimer);
+  clearInterval(cdTimer); adminUnsubs.forEach(f => f()); adminUnsubs = [];
   const m = location.hash.match(/^#\/k\/([A-Za-z0-9_-]+)/), am = location.hash.match(/^#\/admin\/([A-Za-z0-9_-]+)$/);
   if (m) participantView(m[1]); else if (am) adminGate(am[1], location.hash); else welcomeView();
   scrollTo(0, 0);
