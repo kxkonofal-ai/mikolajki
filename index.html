@@ -424,10 +424,6 @@ function focusCard(){
   const g = document.getElementById('gift'), i = document.getElementById('intro'), sc = document.getElementById('scratch');
   if (!sc) return;
   g.classList.add('done'); if (i) i.classList.add('hidden');
-  setTimeout(() => {
-    const r = sc.getBoundingClientRect();
-    if (r.bottom > innerHeight - 20 || r.top < 0) sc.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-  }, 800);
 }
 
 function giftView(key, d){
@@ -474,7 +470,8 @@ function giftView(key, d){
         <button class="banner hidden" id="newmsg">💌 Masz nową wiadomość. Przejdź do tajnej poczty</button>
         <p class="lead">Zostajesz Mikołajem dla</p>
         <div class="name reveal">${esc(d.toName)}</div>
-                <div class="card chall">
+                <div id="mail"></div>
+        <div class="card chall">
           <h2>A Ty ${d.f ? 'byłaś grzeczna' : 'byłeś grzeczny'}? 🎅</h2>
           <p class="muted" style="margin:0">Zdrap folię i sprawdź, co Mikołaj Ci zadał na Wigilię 🤫</p>
           <div class="scratch attn" id="scratch">
@@ -482,7 +479,6 @@ function giftView(key, d){
             <canvas id="foil" aria-hidden="true"></canvas><span class="hand" id="hand" aria-hidden="true">👆</span>
           </div>
           <button class="ghost" id="skip">Odkryj bez zdrapywania</button></div>
-        <div id="mail"></div>
         <div class="card"><p style="margin:0 0 1em">${budgetText()}</p>
           <div id="cd" role="timer"></div></div>
       </div>
@@ -552,21 +548,16 @@ function toast(msg){
 }
 
 async function openThread(T, mySide, p, active, onChange, onNew){
-  const tid = await docId(T), col = collection(db, 'threads', tid, 'msgs'), tref = doc(db, 'threads', tid);
+  const tid = await docId(T), col = collection(db, 'threads', tid, 'msgs');
   const $ = id => document.getElementById(p + id), cache = new Map();
-  let msgs = [], wishEnc = '', first = true;
-  const seenK = 'seen_' + tid, wK = 'wseen_' + tid;
+  let msgs = [], first = true;
+  const seenK = 'seen_' + tid;
   const th = { unread: 0, active };
-  const count = () => {
-    let u = Math.max(0, msgs.filter(m => m.side !== mySide).length - LS.get(seenK, 0));
-    if (mySide === 's' && wishEnc && LS.get(wK, '') !== wishEnc) u++;
-    return u;
-  };
-  th.markSeen = () => { LS.set(seenK, msgs.filter(m => m.side !== mySide).length); if (wishEnc) LS.set(wK, wishEnc); th.unread = 0; onChange(); };
+  const count = () => Math.max(0, msgs.filter(m => m.side !== mySide).length - LS.get(seenK, 0));
+  th.markSeen = () => { LS.set(seenK, msgs.filter(m => m.side !== mySide).length); th.unread = 0; onChange(); };
   const render = () => {
     const log = $('log');
-    log.innerHTML = msgs.length ? msgs.map(m => `<div class="b ${m.side === mySide ? 'me' : 'them'}"><small>${m.side === mySide ? (mySide === 's' ? 'Ty jako Tajemniczy Mikołaj' : 'Ty') : (mySide === 's' ? 'Twój podopieczny' : 'Tajemniczy Mikołaj 🎅')} · ${fmtT(m.t)}</small><p>${esc(m.text)}</p></div>`).join('')
-      : '';
+    log.innerHTML = msgs.map(m => `<div class="b ${m.side === mySide ? 'me' : 'them'}"><small>${m.side === mySide ? (mySide === 's' ? 'Ty jako Tajemniczy Mikołaj' : 'Ty') : (mySide === 's' ? 'Twój podopieczny' : 'Tajemniczy Mikołaj 🎅')} · ${fmtT(m.t)}</small><p>${esc(m.text)}</p></div>`).join('');
     log.scrollTop = log.scrollHeight;
     if (first) { first = false; if (count() > 0) onNew(); }
     if (th.active) th.markSeen(); else { th.unread = count(); onChange(); }
@@ -578,20 +569,7 @@ async function openThread(T, mySide, p, active, onChange, onNew){
     msgs = snap.docs.filter(dc => cache.has(dc.id)).map(dc => ({ side: dc.data().side, text: cache.get(dc.id), t: dc.data().t?.toMillis?.() ?? Date.now() })).sort((a, b) => a.t - b.t);
     render();
   });
-  if (mySide === 's') {
-    onSnapshot(tref, async s => {
-      const d = s.data(); if (!d || !d.wenc) return;
-      try { const w = (await decrypt(T, { enc: d.wenc, iv: d.wiv })).wish || ''; $('wish').textContent = w; $('wishwrap').classList.toggle('hidden', !w); wishEnc = d.wenc; } catch { return; }
-      if (th.active) th.markSeen(); else { th.unread = count(); onChange(); }
-    });
-  } else {
-    getDoc(tref).then(async s => {
-      const d = s.data(); if (!d || !d.wenc || $('wish').value) return;
-      try { $('wish').value = (await decrypt(T, { enc: d.wenc, iv: d.wiv })).wish || ''; } catch {}
-    }).catch(() => {});
-  }
   th.send = async text => { const c = await encrypt(T, { x: text }); await addDoc(col, { side: mySide, enc: c.enc, iv: c.iv, t: serverTimestamp() }); };
-  th.saveWish = async text => { const c = await encrypt(T, { wish: text }); await setDoc(tref, { wenc: c.enc, wiv: c.iv, wt: serverTimestamp() }, { merge: true }); };
   return th;
 }
 
@@ -602,7 +580,7 @@ async function startMail(d){
   box.innerHTML = `<div class="card attn" id="mailcard">
     <button type="button" class="mailhead" id="mailhead" aria-expanded="false" aria-controls="mailbody">
       <span class="mh-ico" aria-hidden="true">💌</span>
-      <span class="mh-txt"><b>Tajna poczta</b><small>Pisz anonimowo i zostaw swoje życzenia</small></span>
+      <span class="mh-txt"><b>Tajna poczta</b><small>Pisz anonimowo z Mikołajem i z ${esc(d.toName)}</small></span>
       <span class="chev" aria-hidden="true">⌄</span>
       <span class="dot hidden" id="dotM" role="img" aria-label="Nowe wiadomości"></span>
     </button>
@@ -612,17 +590,12 @@ async function startMail(d){
         <button role="tab" id="tabR" aria-selected="false" aria-controls="paneR">🎅 Czat z moim Mikołajem<span class="dot hidden" id="dotR" role="img" aria-label="Nowe wiadomości"></span></button>
       </div>
       <div id="paneS" role="tabpanel" aria-labelledby="tabS">
-        <div id="swishwrap" class="hidden"><h3>Podpowiedzi od ${esc(d.toName)}</h3><div class="wishbox" id="swish"></div></div>
         <div class="log" id="slog" aria-live="polite"></div>
         <form class="send" id="sform"><input id="sin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Napisz anonimowo do: ${esc(d.toName)}" aria-label="Wiadomość do ${esc(d.toName)}"><button disabled aria-label="Wyślij">${arrow}</button></form>
       </div>
       <div id="paneR" role="tabpanel" class="hidden" aria-labelledby="tabR">
-        <h3>Twoja lista życzeń dla Mikołaja</h3>
-        <textarea id="rwish" maxlength="600" placeholder="Np. lubię książki kryminalne i dobrą kawę, noszę rozmiar M, najbardziej ucieszy mnie coś zrobionego ręcznie…" aria-label="Twoja lista życzeń dla Mikołaja"></textarea>
-        <p style="margin:10px 0 0"><button id="rsave" type="button">Zapisz życzenia</button></p>
-        <hr class="sep">
         <div class="log" id="rlog" aria-live="polite"></div>
-        <form class="send" id="rform"><input id="rin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Odpowiedz anonimowemu Mikołajowi…" aria-label="Odpowiedź dla Twojego Mikołaja"><button disabled aria-label="Wyślij">${arrow}</button></form>
+        <form class="send" id="rform"><input id="rin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Drogi Mikołaju…" aria-label="Wiadomość do Twojego Mikołaja"><button disabled aria-label="Wyślij">${arrow}</button></form>
       </div>
     </div>
   </div>`;
@@ -662,10 +635,6 @@ async function startMail(d){
     };
   };
   wire('s'); wire('r');
-  $('rsave').onclick = async () => {
-    try { await T.r.saveWish($('rwish').value.trim()); toast('Zapisano ✓ Twój Mikołaj zobaczy to od razu'); }
-    catch { toast('Nie udało się zapisać. Spróbuj jeszcze raz.'); }
-  };
   try {
     T.s = await openThread(d.outT, 's', 's', false, onChange, onNew);
     T.r = await openThread(d.inT, 'r', 'r', false, onChange, onNew);
