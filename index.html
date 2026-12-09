@@ -577,14 +577,9 @@ async function startMail(d){
   const box = document.getElementById('mail');
   if (!box || box.dataset.ready || !d.outT || !d.inT) return; box.dataset.ready = 1;
   const arrow = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
-  box.innerHTML = `<div class="card attn" id="mailcard">
-    <button type="button" class="mailhead" id="mailhead" aria-expanded="false" aria-controls="mailbody">
-      <span class="mh-ico" aria-hidden="true">💌</span>
-      <span class="mh-txt"><b>Tajna poczta</b><small>Pisz anonimowo z Mikołajem i z ${esc(d.toName)}</small></span>
-      <span class="chev" aria-hidden="true">⌄</span>
-      <span class="dot hidden" id="dotM" role="img" aria-label="Nowe wiadomości"></span>
-    </button>
-    <div id="mailbody" class="hidden">
+  box.innerHTML = `<div class="card" id="mailcard">
+    <h2>Tajna poczta 💌</h2>
+    <div id="mailbody">
       <div class="tabs" role="tablist" aria-label="Tajna poczta">
         <button role="tab" id="tabS" aria-selected="true" aria-controls="paneS">🎁 Czat z ${esc(d.toName)}<span class="dot hidden" id="dotS" role="img" aria-label="Nowe wiadomości"></span></button>
         <button role="tab" id="tabR" aria-selected="false" aria-controls="paneR">🎅 Czat z moim Mikołajem<span class="dot hidden" id="dotR" role="img" aria-label="Nowe wiadomości"></span></button>
@@ -600,11 +595,11 @@ async function startMail(d){
     </div>
   </div>`;
   const $ = id => document.getElementById(id), T = {};
-  let cur = 's', open = false;
+  let cur = 's';
+  const open = true;
   const onChange = () => {
     const us = T.s ? T.s.unread : 0, ur = T.r ? T.r.unread : 0;
     $('dotS').classList.toggle('hidden', !(us > 0)); $('dotR').classList.toggle('hidden', !(ur > 0));
-    $('dotM').classList.toggle('hidden', open || !(us + ur > 0));
     document.title = (us + ur > 0 ? '● ' : '') + 'Mikołajki 2026';
   };
   const sw = k => {
@@ -614,15 +609,8 @@ async function startMail(d){
     ['s', 'r'].forEach(x => { if (T[x]) { T[x].active = open && x === k; if (T[x].active) T[x].markSeen(); } });
     onChange();
   };
-  const setOpen = v => {
-    open = v; $('mailbody').classList.toggle('hidden', !v); $('mailhead').setAttribute('aria-expanded', v);
-    $('mailcard').classList.remove('attn');
-    if (v && T.s && T.r && T.s.unread === 0 && T.r.unread > 0) cur = 'r';
-    sw(cur);
-  };
-  $('mailhead').onclick = () => setOpen(!open);
   const onNew = () => { const b = $('newmsg'); if (b) b.classList.remove('hidden'); };
-  $('newmsg').onclick = e => { e.target.classList.add('hidden'); setOpen(true); requestAnimationFrame(() => $('mailcard').scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  $('newmsg').onclick = e => { e.target.classList.add('hidden'); $('mailcard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('tabS').onclick = () => sw('s'); $('tabR').onclick = () => sw('r');
   const wire = k => {
     const f = $(k + 'form'), inp = $(k + 'in'), btn = f.querySelector('button');
@@ -636,7 +624,7 @@ async function startMail(d){
   };
   wire('s'); wire('r');
   try {
-    T.s = await openThread(d.outT, 's', 's', false, onChange, onNew);
+    T.s = await openThread(d.outT, 's', 's', true, onChange, onNew);
     T.r = await openThread(d.inT, 'r', 'r', false, onChange, onNew);
   } catch { $('mailcard').insertAdjacentHTML('beforeend', '<p class="err">Nie udało się połączyć z pocztą. Odśwież stronę.</p>'); }
 }
